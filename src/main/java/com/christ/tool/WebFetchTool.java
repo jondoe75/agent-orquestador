@@ -9,6 +9,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Set;
 
+import org.jline.utils.Log;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -61,7 +63,7 @@ public class WebFetchTool implements Tool {
 
     @Override
     public String execute(String arguments) {
-        System.out.println("   \033[90m[🌐 Navegando por internet...]\033[0m");
+        Log.debug("Iniciando fetch de URL");
         try {
             // Jackson readTree
             JsonNode args = mapper.readTree(arguments);

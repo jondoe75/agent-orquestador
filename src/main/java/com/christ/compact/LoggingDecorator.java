@@ -2,9 +2,15 @@ package com.christ.compact;
 
 import java.util.List;
 
+import org.jline.utils.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.christ.api.Message;
 
 public class LoggingDecorator implements CompactionStrategy {
+
+    private static final Logger log = LoggerFactory.getLogger(LoggingDecorator.class);
     
     // Contiene una referencia a la estrategia VERDADERA que queremos decorar
     private final CompactionStrategy innerStrategy;
@@ -24,8 +30,10 @@ public class LoggingDecorator implements CompactionStrategy {
 
         // 2. Añade la funcionalidad extra (el "adorno" del log)
         if (tamanoAntes != tamanoDespues) {
-            System.out.println("\n   \033[90m[🧹 Decorador: Memoria compactada de " 
-                + tamanoAntes + " a " + tamanoDespues + " mensajes]\033[0m");
+            Log.info("Decorador memoria: {} -> messages (redution: {}",
+                + tamanoAntes, tamanoDespues, tamanoAntes - tamanoDespues);
+        }else {
+            log.debug("No es necesario compactar, el tamaño se mantiene: {}", tamanoAntes);
         }
 
         return result;
