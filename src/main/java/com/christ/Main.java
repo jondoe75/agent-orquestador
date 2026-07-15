@@ -4,11 +4,12 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.jline.terminal.Terminal;
 import org.jline.terminal.TerminalBuilder;
 import org.jline.utils.NonBlockingReader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.christ.Agent.Agent;
 import com.christ.compact.CompactionStrategy;
@@ -29,6 +30,8 @@ import com.christ.ui.ApprovalGate;
 import com.christ.ui.StdoutPipe;
 
 public class Main {
+
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     // ── Estado de la máquina de estados ───────────────────────────────────
     enum TuiState { IDLE, RUNNING, AWAITING_APPROVAL }
@@ -51,7 +54,7 @@ public class Main {
         "NUNCA uses herramientas sin relación con la pregunta exacta del usuario.";
 
     public static void main(String[] args) {
-        Logger.getLogger("org.jline").setLevel(Level.OFF);
+        java.util.logging.Logger.getLogger("org.jline").setLevel(Level.OFF);
 
         try {
             // ── 1. Terminal JLine3 (solo para modo raw y tamaño) ───────────
@@ -89,6 +92,7 @@ public class Main {
             String apiKey = System.getenv("GROQ_API_KEY");
             if (apiKey == null || apiKey.isEmpty()) {
                 tui.exit();
+                log.error("No se pudo iniciar: falta la variable de entorno GROQ_API_KEY");
                 System.err.println("[Error] Falta GROQ_API_KEY");
                 System.exit(1);
             }
@@ -204,7 +208,7 @@ public class Main {
             System.out.println(AnsiTui.DIM + "¡Hasta pronto!" + AnsiTui.RESET);
 
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Error fatal iniciando la aplicación", e);
         }
     }
 
@@ -295,6 +299,7 @@ public class Main {
                 String respuesta = rootAgent.run(input);
                 System.out.println(AnsiTui.GREEN + "IA > " + AnsiTui.RESET + respuesta);
             } catch (Exception e) {
+                log.error("Error en el hilo del agente ejecutando input '{}'", input, e);
                 System.out.println(AnsiTui.RED + "[Error] " + e.getMessage() + AnsiTui.RESET);
             } finally {
                 state = TuiState.IDLE;

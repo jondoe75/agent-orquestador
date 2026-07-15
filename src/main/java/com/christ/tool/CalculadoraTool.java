@@ -1,9 +1,16 @@
 package com.christ.tool;
 
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.christ.compact.LoggingDecorator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class CalculadoraTool implements Tool {
+
+    private static final Logger log = LoggerFactory.getLogger(LoggingDecorator.class);
 
     // DECISIÓN: Instanciamos el mapper una sola vez por herramienta para mejorar el rendimiento.
     private static final ObjectMapper mapper = new ObjectMapper();
@@ -45,9 +52,11 @@ public class CalculadoraTool implements Tool {
             double b = args.get("b").asDouble();
             
             double resultado = a + b;
+            log.debug("Sumar_numeros: {} + {} = {} ", a,  b, resultado);
             return String.valueOf(resultado);
             
         } catch (Exception e) {
+            log.error("Error al ejecutar sumar_numeros con argumentos '{}'", arguments, e);
             return "Error al leer argumentos JSON: " + e.getMessage();
         }
     }

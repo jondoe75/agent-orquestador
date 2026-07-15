@@ -1,5 +1,7 @@
 package com.christ.tool;
 
+import org.jline.utils.Log;
+
 import com.christ.subagent.Subagent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,14 +55,18 @@ public class DelegateTool implements Tool {
             String task = args.get("task").asText();
             
             System.out.println("   \033[90m↳ Delegando la tarea al subagente: " + subagent.getName() + "...\033[0m");
+            Log.debug("Delegando a subagente ' {} ", subagent.getName(), task);
             
             // ⚡ AQUÍ ESTÁ LA MAGIA: El hilo se bloquea hasta que el subagente termina su propio bucle
             String result = subagent.run(task);
             
             System.out.println("   \033[90m← Subagente " + subagent.getName() + " ha terminado.\033[0m");
+            Log.debug("Subagente ' {}  devolvio {} caracteres ", subagent.getName(), result.length());
+
             return result;
             
         } catch (Exception e) {
+            Log.error("Error delegando al siguiente '{}  con argumentos ' {} ",subagent.getName(), arguments, e);
             return "Error en la delegación: " + e.getMessage();
         }
     }

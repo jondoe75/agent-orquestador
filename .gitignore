@@ -27,6 +27,7 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
 
 # Secretos / entorno local — NUNCA subir claves reales
 .env
