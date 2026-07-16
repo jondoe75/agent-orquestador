@@ -2,6 +2,9 @@ package com.christ.provider;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.christ.api.Message;
 import com.christ.tool.Tool;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -10,8 +13,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class MockProvider implements LlmClient {
 
+    private static final Logger log = LoggerFactory.getLogger(MockProvider.class);
     private final ObjectMapper mapper;
-    private String model = "mock-model-offline"; 
+    private String model = "mock-model-offline";
 
     public MockProvider() {
         this.mapper = new ObjectMapper()
@@ -64,8 +68,11 @@ public class MockProvider implements LlmClient {
 
         try {
             // Reemplazo de gson.fromJson a Jackson readValue
-            return mapper.readValue(fakeJsonResponse, Message.class);
+            Message parsed = mapper.readValue(fakeJsonResponse, Message.class);
+            log.debug("MockProvider respondió con tool_calls={}", parsed.toolCalls() != null);
+            return parsed;
         } catch (Exception e) {
+            log.error("Error parseando el JSON simulado del MockProvider: {}", fakeJsonResponse, e);
             throw new RuntimeException("Error parseando el JSON del Mock", e);
         }
     }

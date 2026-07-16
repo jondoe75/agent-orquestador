@@ -4,12 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.christ.api.Message;
 import com.christ.compact.CompactionStrategy;
 import com.christ.provider.LlmClient;
 import com.christ.tool.Tool;
 
 public class Agent {
+    private static final Logger log = LoggerFactory.getLogger(Agent.class);
     private final String name;
     private final LlmClient client;
     private final List<Tool> tools;
@@ -58,7 +62,7 @@ public class Agent {
         this.messages.add(Message.user(task));
 
         System.out.println(logPrefix + "\033[1;34m[🧠 Agente " + name + " iniciando bucle...]\033[0m");
-        System.out.println(logPrefix + "\033[90m   Mensajes en historial: " + messages.size() + "\033[0m");
+        log.debug("{} — Mensajes en historial: {}", name, messages.size());
 
         try {
             int iteration = 0;
@@ -67,12 +71,12 @@ public class Agent {
                 System.out.println(logPrefix + "\033[1;34m[🔄 Iteración " + iteration + " del bucle]\033[0m");
 
                 this.messages = compactor.compact(this.messages);
-                System.out.println(logPrefix + "\033[90m   Mensajes después de compactar: " + messages.size() + "\033[0m");
+                log.debug("{} — Mensajes después de compactar: {}", name, messages.size());
 
-                System.out.println(logPrefix + "\033[90m   Enviando " + messages.size() + " mensajes y " + tools.size() + " herramientas al LLM...\033[0m");
+                log.debug("{} — Enviando {} mensajes y {} herramientas al LLM...", name, messages.size(), tools.size());
 
                 Message response = client.chat(this.messages, this.tools);
-                System.out.println(logPrefix + "\033[90m   Respuesta recibida del LLM\033[0m");
+                log.debug("{} — Respuesta recibida del LLM", name);
 
                 if (response == null) {
                     throw new RuntimeException("El LLM devolvió null");
@@ -89,7 +93,7 @@ public class Agent {
                         String args  = call.function().arguments();
 
                         System.out.println(logPrefix + "\033[1;35m[⚙️ " + name + " quiere usar: " + fName + "]\033[0m");
-                        System.out.println(logPrefix + "\033[90m   Argumentos: " + args + "\033[0m");
+                        log.debug("{} — Argumentos de '{}': {}", name, fName, args);
 
                         // ── Puerta de permisos ─────────────────────────────
                         /*
@@ -114,8 +118,8 @@ public class Agent {
                             }
                         }
 
-                        System.out.println(logPrefix + "\033[90m   Resultado: "
-                            + result.substring(0, Math.min(100, result.length())) + "...\033[0m");
+                        log.debug("{} — Resultado de '{}': {}", name, fName,
+                            result.substring(0, Math.min(100, result.length())) + "...");
 
                         this.messages.add(Message.toolResult(call.id(), result));
                     }
@@ -132,8 +136,7 @@ public class Agent {
             }
         } catch (Exception e) {
             System.err.println(logPrefix + "\033[1;31m[❌ ERROR en agente " + name + "]\033[0m");
-            System.err.println(logPrefix + "\033[1;31m   Mensaje: " + e.getMessage() + "\033[0m");
-            e.printStackTrace(System.err);
+            log.error("{} — Error en el bucle del agente: {}", name, e.getMessage(), e);
             return "Error en agente " + name + ": " + e.getMessage();
         }
     }
